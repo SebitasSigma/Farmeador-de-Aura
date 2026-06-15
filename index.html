@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Aura Clicker Pro</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #0b1020;
+      color: white;
+      font-family: Arial, sans-serif;
+      overflow: hidden;
+    }
+
+    .box {
+      text-align: center;
+      background: #1b2238;
+      padding: 30px;
+      border-radius: 12px;
+      width: 300px;
+      position: relative;
+    }
+
+    h1 { margin-bottom: 10px; }
+
+    .stat {
+      margin: 6px 0;
+      font-size: 14px;
+    }
+
+    #aura {
+      font-size: 42px;
+      color: #38bdf8;
+      margin: 15px 0;
+    }
+
+    button {
+      margin-top: 15px;
+      padding: 10px 15px;
+      border: none;
+      border-radius: 8px;
+      background: #22c55e;
+      color: white;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    button:hover {
+      background: #16a34a;
+    }
+
+    .float {
+      position: absolute;
+      font-size: 18px;
+      color: #38bdf8;
+      animation: floatUp 0.8s ease-out forwards;
+      pointer-events: none;
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0); }
+      100% { opacity: 0; transform: translateY(-40px); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="box" id="box">
+  <h1>Aura Clicker</h1>
+
+  <div class="stat">Nivel: <span id="nivel">1</span></div>
+  <div id="aura">0</div>
+  <div class="stat">Aura por clic: <span id="apc">1</span></div>
+
+  <button onclick="clickAura(event)">Ganar Aura</button>
+</div>
+
+<script>
+  let aura = 0;
+
+  function getLevel(a) {
+    let level = 1;
+    while (a >= Math.floor(10 * Math.pow(level, 1.6))) {
+      level++;
+    }
+    return level;
+  }
+
+  function getAuraPerClick(level) {
+    return level;
+  }
+
+  function save() {
+    localStorage.setItem("aura", aura);
+  }
+
+  function load() {
+    const saved = localStorage.getItem("aura");
+    aura = saved ? parseInt(saved) : 0;
+  }
+
+  function updateUI() {
+    const level = getLevel(aura);
+
+    document.getElementById("aura").textContent = aura;
+    document.getElementById("nivel").textContent = level;
+    document.getElementById("apc").textContent = getAuraPerClick(level);
+  }
+
+  function showFloat(text, x, y) {
+    const el = document.createElement("div");
+    el.className = "float";
+    el.textContent = text;
+    el.style.left = x + "px";
+    el.style.top = y + "px";
+    document.getElementById("box").appendChild(el);
+
+    setTimeout(() => el.remove(), 800);
+  }
+
+  function clickAura(event) {
+    const level = getLevel(aura);
+    const gain = getAuraPerClick(level);
+
+    aura += gain;
+    save();
+    updateUI();
+
+    const rect = event.target.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const y = rect.top;
+
+    showFloat("+" + gain + " aura", x - rect.left, y - rect.top);
+  }
+
+  load();
+  updateUI();
+</script>
+
+</body>
+</html>
